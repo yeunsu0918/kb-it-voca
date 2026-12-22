@@ -145,7 +145,7 @@ nav button.on{color:var(--ink);font-weight:700}
 .dice{all:unset;cursor:pointer;width:72px;background:var(--card);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:700;color:var(--sub);box-shadow:var(--shadow)}
 .dice svg{width:26px;height:26px;color:var(--ink);transition:transform .4s}.dice:active svg{transform:rotate(180deg)}
 .tag.ok{background:var(--yt);color:#8A6500} html.dark .tag.ok{color:#FFD45C}
-.done{position:relative}.lvnow{margin-top:10px;font-size:14px;color:var(--sub)}.lvnow b{color:var(--ink)}
+.done{position:relative}
 .cf{position:absolute;inset:-20px 0 auto 0;height:0;pointer-events:none}.cf i{position:absolute;top:0;width:8px;height:12px;border-radius:2px;animation:cf 1.6s ease-out forwards;opacity:0}
 @keyframes cf{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(260px) rotate(540deg)}}
 
@@ -155,19 +155,12 @@ nav button.on{color:var(--ink);font-weight:700}
 html.dark .fire{color:#FFD45C}
 .hero{margin-top:12px;background:#1C1B19;color:#fff;border-radius:28px;padding:26px 22px 22px;position:relative;overflow:hidden}
 .hero:after{content:"IT";position:absolute;right:16px;bottom:58px;font-family:var(--fd);font-weight:700;font-size:120px;color:#FFBC00;opacity:.16;letter-spacing:-.06em;line-height:1}
-.hero:before{content:"";position:absolute;right:22px;top:24px;width:10px;height:10px;border-radius:50%;background:#FFBC00;box-shadow:-18px 0 0 #FFBC00,-36px 0 0 rgba(255,188,0,.4)}
 .hero .hk{font-size:12px;font-weight:700;letter-spacing:.08em;color:#FFBC00;position:relative}
 .hero .ht{font-family:var(--fd);font-weight:700;font-size:30px;line-height:1.28;letter-spacing:-.03em;margin-top:10px;position:relative}
 .hero .ht em{font-style:normal;color:#FFBC00}
 .hero .hs{font-size:13px;color:#B9B2A6;margin-top:8px}.hero .hs b{color:#fff}
 .hero .search{margin-top:18px;background:#fff;color:#1C1B19}
 .hero .search input{color:#1C1B19}
-.lvc{margin-top:14px;background:var(--card);border-radius:22px;padding:16px 18px;display:flex;gap:16px;align-items:center;box-shadow:var(--shadow)}
-.lvn{width:64px;height:64px;border-radius:18px;background:#FFBC00;color:#1C1B19;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;line-height:1}
-.lvn small{font-size:11px;font-weight:700;letter-spacing:.06em}.lvn b{font-family:var(--fd);font-size:30px;margin-top:2px}
-.lvb{flex:1;min-width:0}.lvb .lv{font-family:var(--fd);font-weight:700;font-size:17px;letter-spacing:-.02em}
-.lvb .pb{height:8px;border-radius:4px;background:var(--line);margin-top:9px;overflow:hidden}.lvb .pb i{display:block;height:100%;background:linear-gradient(90deg,#FFBC00,#FF8A00);border-radius:4px;transition:width .6s}
-.lvb .pn{font-size:12px;color:var(--mute);margin-top:7px}.lvb .pn b{color:var(--ink)}
 .tcard{margin-top:14px;perspective:1200px;height:200px;cursor:pointer}
 .tcard .ti{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
 .tcard.on .ti{transform:rotateY(180deg)}
@@ -252,10 +245,6 @@ html.dark .qfig{background:#fff;border-radius:12px;padding:4px;margin-top:10px}.
       </div>
     </div>
     <div class="home" id="home">
-      <div class="lvc" id="prog">
-        <div class="lvn"><small>LV.</small><b id="lvnum">1</b></div>
-        <div class="lvb"><div class="lv" id="lv"></div><div class="pb"><i id="pbar"></i></div><div class="pn"><b id="kn">0</b>/<span id="kt"></span> 알아요 · <span id="nextlv"></span></div></div>
-      </div>
       <div class="tcard" id="today"><div class="ti">
         <div class="tf f"><div class="k">오늘의 용어</div><div class="t"></div><div class="en"></div><div class="h">탭해서 뒤집기</div></div>
         <div class="tf b"><div class="k">뜻</div><div class="d"></div><div class="s"></div><button class="more" id="todayMore">자세히 보기</button></div>
@@ -306,11 +295,9 @@ const byId = Object.fromEntries(D.map(t=>[t.id,t]));
 const $ = s=>document.querySelector(s);
 const store = {get(k,d){try{return JSON.parse(localStorage.getItem('kbvoc.'+k))??d}catch(e){return d}}, set(k,v){try{localStorage.setItem('kbvoc.'+k,JSON.stringify(v))}catch(e){}}};
 let saved = new Set(store.get('saved',[])); let known = new Set(store.get('known',[]));
-const LV=[[0,'IT 말이 외계어인 신입'],[10,'회의에서 고개는 끄덕이는 신입'],[30,'CSR 혼자 쓰는 신입'],[60,'개발자랑 대화 되는 신입'],[90,'팀의 IT 통역사'],[101,'IT 용어 마스터']];
-function lvOf(n){let r=LV[0][1]; LV.forEach(([k,v])=>{if(n>=k)r=v}); return r;}
 function streak(){ const d=new Date(); const key=d.toISOString().slice(0,10); let st=store.get('streak',{last:'',n:0}); if(st.last!==key){ const y=new Date(d-864e5).toISOString().slice(0,10); st={last:key,n:st.last===y?st.n+1:1}; store.set('streak',st);} return st.n; }
 function markKnown(id,ok){ ok?known.add(id):known.delete(id); store.set('known',[...known]); renderProg(); }
-function renderProg(){ const n=known.size; $('#kn').textContent=n; $('#kt').textContent=D.length; $('#lv').textContent=lvOf(n); let li=0; LV.forEach(([k],i)=>{if(n>=k)li=i}); $('#lvnum').textContent=li+1; const nx=LV[li+1]; const lo=LV[li][0]; $('#pbar').style.width=(nx?(n-lo)/(nx[0]-lo)*100:100)+'%'; $('#nextlv').textContent=nx?`다음 레벨까지 ${nx[0]-n}개`:'만렙 달성'; if(window.renderTiles&&$('#tiles')) renderTiles(); } let chap='all'; let query='';
+function renderProg(){ if($('#tiles')) renderTiles(); } let chap='all'; let query='';
 
 // 초성
 const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
@@ -357,7 +344,7 @@ function today(){
 const TC={lec:['#FFBC00','#1C1B19'],build:['#1C1B19','#FFFFFF'],fix:['#60584C','#FFFFFF'],ship:['#FFFFFF','#1C1B19'],ai:['#E9E4DA','#1C1B19']};
 function renderTiles(){
   const T=[['lec','오늘 강의 복습','강의에 나온 말'],...Object.entries(CH).map(([k,v],i)=>[k,v,'0'+(i+1)])];
-  $('#tiles').innerHTML=T.map(([k,v,n])=>{ const L=D.filter(t=>k==='lec'?t.lec:t.ch===k); const kn=L.filter(t=>known.has(t.id)).length; const [bg,fg]=TC[k]; return `<button class="tile ${k==='lec'?'wide':''}" data-tile="${k}" style="background:${bg};color:${fg}"><span class="tn">${n}</span><span class="tt">${v}</span><span class="tc">${kn} / ${L.length}</span><span class="tb"><i style="width:${L.length?kn/L.length*100:0}%"></i></span>${k==='lec'?'<span class="go">퀴즈 시작</span>':''}</button>`; }).join('');
+  $('#tiles').innerHTML=T.map(([k,v,n])=>{ const L=D.filter(t=>k==='lec'?t.lec:t.ch===k); const kn=L.filter(t=>known.has(t.id)).length; const [bg,fg]=TC[k]; return `<button class="tile ${k==='lec'?'wide':''}" data-tile="${k}" style="background:${bg};color:${fg}"><span class="tn">${n}</span><span class="tt">${v}</span><span class="tc">아는 말 ${kn} / ${L.length}</span><span class="tb"><i style="width:${L.length?kn/L.length*100:0}%"></i></span>${k==='lec'?'<span class="go">퀴즈 시작</span>':''}</button>`; }).join('');
 }
 function toast(m){const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),1400)}
 function toggleSave(id){ saved.has(id)?saved.delete(id):saved.add(id); store.set('saved',[...saved]); toast(saved.has(id)?'저장했어요':'저장을 취소했어요'); renderList(); renderSaved(); if($('#sheet').classList.contains('on')) openSheet(id,true); }
@@ -385,7 +372,7 @@ async function share(id){ const t=byId[id]; const url=location.href.split('#')[0
 let qs={mode:'all',type:'card',deck:[],i:0,know:0,flipped:false,pick:null,opts:[]};
 function qStart(mode){
   qs.mode=mode; let pool=mode==='saved'?D.filter(t=>saved.has(t.id)):mode==='all'?D:mode==='lec'?D.filter(t=>t.lec):D.filter(t=>t.ch===mode);
-  pool=[...pool].sort(()=>Math.random()-.5).slice(0,10); qs.deck=pool; qs.i=0; qs.know=0; qs.flipped=false; qs.pick=null; qMk(); qRender();
+  pool=[...pool].sort(()=>Math.random()-.5).sort((a,b)=>known.has(a.id)-known.has(b.id)).slice(0,10); qs.deck=pool; qs.i=0; qs.know=0; qs.flipped=false; qs.pick=null; qMk(); qRender();
 }
 function qMk(){ const t=qs.deck[qs.i]; if(!t){qs.opts=[];return;} let others=D.filter(x=>x.id!==t.id&&x.ch===t.ch); if(others.length<3) others=D.filter(x=>x.id!==t.id); others=others.sort(()=>Math.random()-.5).slice(0,3); qs.opts=[t,...others].sort(()=>Math.random()-.5); qs.pick=null;
 }
@@ -394,7 +381,7 @@ function qRender(){
   $('#qmode').innerHTML=[['all','전체'],['lec','강의'],['build','프로젝트'],['fix','운영'],['ship','이관'],['ai','AI'],['saved','저장']].map(([k,v])=>`<button class="${qs.mode===k?'on':''}" data-q="${k}">${v}</button>`).join('');
   const b=$('#qbody');
   if(!qs.deck.length){ b.innerHTML=`<div class="empty">${qs.mode==='saved'?'저장한 용어가 없어요<br>사전에서 별표를 먼저 눌러 주세요':'용어가 없어요'}</div>`; return; }
-  if(qs.i>=qs.deck.length){ b.innerHTML=`<div class="done">${qs.know===qs.deck.length?'<div class="cf">'+Array.from({length:24},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i%8)*.08}s;background:${['#FFBC00','#191F28','#60584C'][i%3]}"></i>`).join('')+'</div>':''}<div class="n">${qs.know} / ${qs.deck.length}</div><p>${qs.know===qs.deck.length?'완벽해요! 현업 대화 준비 끝.':qs.know>=qs.deck.length*.7?'거의 다 왔어요. 틀린 것만 다시 보면 끝!':'괜찮아요, 입사 첫 주엔 다 그래요. 사전에서 한 번 더 봐요.'}</p><div class="lvnow">지금 레벨 · <b>${lvOf(known.size)}</b></div><div class="qbtns"><button class="btn p" id="qAgain">한 번 더</button></div></div>`; return; }
+  if(qs.i>=qs.deck.length){ b.innerHTML=`<div class="done">${qs.know===qs.deck.length?'<div class="cf">'+Array.from({length:24},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i%8)*.08}s;background:${['#FFBC00','#191F28','#60584C'][i%3]}"></i>`).join('')+'</div>':''}<div class="n">${qs.know} / ${qs.deck.length}</div><p>${qs.know===qs.deck.length?'완벽해요! 현업 대화 준비 끝.':qs.know>=qs.deck.length*.7?'거의 다 왔어요. 틀린 것만 다시 보면 끝!':'괜찮아요, 입사 첫 주엔 다 그래요. 사전에서 한 번 더 봐요.'}</p><div class="qbtns"><button class="btn p" id="qAgain">한 번 더</button></div></div>`; return; }
   const t=qs.deck[qs.i];
   if(qs.type==='mc'){ const ok=qs.pick!==null; b.innerHTML=`<div class="qmeta"><span>${qs.i+1} / ${qs.deck.length}</span><span>맞힘 ${qs.know}</span></div><div class="bar"><i style="width:${qs.i/qs.deck.length*100}%"></i></div>
    <div class="mcq"><div class="k">${CH[t.ch]} · 이 뜻을 가진 말은?</div><div class="a">${esc(t.d.replace(new RegExp(t.t.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&'),'g'),'○○'))}</div></div>
@@ -437,7 +424,7 @@ function setTheme(d){ document.documentElement.classList.toggle('dark',d); docum
 let dark=store.get('dark',matchMedia('(prefers-color-scheme: dark)').matches); setTheme(dark);
 $('#theme').addEventListener('click',()=>{ dark=!dark; store.set('dark',dark); setTheme(dark); });
 
-$('#cnt').textContent=D.length; renderTiles(); renderProg(); const sn=streak(); $('#fire').innerHTML=`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3.5 5 5.5 5 10.5A5 5 0 0 1 12 18a5 5 0 0 1-5-5.5c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5.5 1-9z"/></svg>${sn}일째`; renderChips(); renderList(); today();
+$('#cnt').textContent=D.length; renderTiles(); const sn=streak(); $('#fire').innerHTML=`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3.5 5 5.5 5 10.5A5 5 0 0 1 12 18a5 5 0 0 1-5-5.5c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5.5 1-9z"/></svg>${sn}일째`; renderChips(); renderList(); today();
 const h=location.hash.match(/^#t=([\w-]+)/); if(h&&byId[h[1]]) openSheet(h[1]);
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
