@@ -240,10 +240,6 @@ html.dark .qfig{background:#fff;border-radius:12px;padding:4px;margin-top:10px}.
 .finding .hk,.finding .ht,.finding .hs,.finding #chips{display:none}
 .finding .hero .search{margin-top:0}
 .finding .sec{margin-top:16px}
-#fx{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden}
-#fx svg{position:absolute;display:block}
-#fx .cb{position:absolute;white-space:nowrap;font-family:var(--fd);font-weight:700;font-size:24px;line-height:1;color:#1C1B19;background:#FFBC00;border-radius:999px;padding:12px 20px;box-shadow:0 8px 24px rgba(28,27,25,.22)}
-.qmeta .st{color:#B08300;font-weight:700}html.dark .qmeta .st{color:#FFBC00}
 @keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.06)}100%{transform:scale(1)}}
 @keyframes shk{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .mco button.right{animation:pop .35s ease}.mco button.wrong{animation:shk .28s ease}
@@ -258,6 +254,20 @@ html.dark .qfig{background:#fff;border-radius:12px;padding:4px;margin-top:10px}.
 .shh .bkb{position:absolute;left:12px;top:10px;width:44px;height:44px}
 .shh .bkb svg{width:26px;height:26px}
 .sheet{max-height:88dvh}
+.tile .gw{position:absolute;right:20px;top:50%;margin-top:-22px;height:44px}
+.tile.wide .gw .go{position:relative;right:auto;top:auto;margin:0;height:44px;padding:0 18px;font-size:17px;overflow:hidden;animation:gop 2.4s ease-in-out infinite}
+.gw .go::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);animation:gos 2.4s ease-in-out infinite}
+.gw .tw{position:absolute;z-index:2;fill:#fff;transform:scale(0);animation:tw 2.4s ease-in-out infinite;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(120,80,0,.35))}
+.gw .tw:nth-child(1){width:26px;height:26px;left:-15px;top:-15px}
+.gw .tw:nth-child(2){width:18px;height:18px;right:-9px;top:-13px;animation-delay:.5s}
+.gw .tw:nth-child(3){width:22px;height:22px;right:-12px;bottom:-13px;animation-delay:1s}
+.gw .tw:nth-child(4){width:16px;height:16px;left:-11px;bottom:-9px;animation-delay:1.4s}
+.gw .tw:nth-child(5){width:14px;height:14px;left:46%;top:-17px;animation-delay:.8s}
+@keyframes tw{0%,55%,100%{transform:scale(0) rotate(0)}22%{transform:scale(1.1) rotate(40deg)}36%{transform:scale(.85) rotate(60deg)}}
+@keyframes gop{0%,60%,100%{transform:scale(1)}20%{transform:scale(1.05)}}
+@keyframes gos{0%,25%{left:-60%}65%,100%{left:130%}}
+@media (prefers-reduced-motion:reduce){.gw .tw{animation:none;transform:scale(.9)}.gw .go,.gw .go::after{animation:none}}
+#lecbox .tile{width:100%;margin-top:14px}
 /* 홈 화면 추가 */
 .ah{margin-top:14px;background:var(--card);border-radius:20px;padding:12px 8px 12px 16px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
 .ah[hidden]{display:none}.ah .ai{flex:none;width:28px;height:28px}.ah .ai svg{width:28px;height:28px}
@@ -324,6 +334,7 @@ html.dark .qfig{background:#fff;border-radius:12px;padding:4px;margin-top:10px}.
       </div>
     </div>
     <div class="home" id="home">
+      <div id="lecbox"></div>
       <div class="ah" id="ah" hidden><span class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 9v6M9 12h6"/></svg></span><div class="ax"><b>홈 화면에 추가</b><span>앱처럼 바로 열려요</span></div><button class="ab" id="ahGo">추가</button><button class="ac" id="ahX" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
       <div class="tcard" id="today"><div class="ti">
         <div class="tf f"><div class="k">오늘의 용어</div><div class="t"></div><div class="en"></div><div class="h">눌러서 뜻 보기</div></div>
@@ -360,7 +371,6 @@ html.dark .qfig{background:#fff;border-radius:12px;padding:4px;margin-top:10px}.
 <div class="dim" id="dim"></div>
 <div class="sheet" id="sheet"></div>
 <div class="toast" id="toast"></div>
-<div id="fx" aria-hidden="true"></div>
 
 <nav><div class="in">
   <button class="on" data-v="dict"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>사전</button>
@@ -425,7 +435,7 @@ function today(){
 }
 function renderTiles(){
   const T=[['lec','오늘 강의 복습','강의에 나온 말'],...Object.entries(CH).map(([k,v],i)=>[k,v,'0'+(i+1)])];
-  $('#tiles').innerHTML=T.map(([k,v,n])=>{ const L=D.filter(t=>k==='lec'?t.lec:t.ch===k); const kn=L.filter(t=>known.has(t.id)).length; return `<button class="tile ${k==='lec'?'wide':chap===k?'sel':''}" data-tile="${k}"${k==='lec'?'':` aria-pressed="${chap===k}"`}>${k==='lec'?'':`<span class="tn">${n}</span>`}<span class="tt">${v}</span>${k==='lec'?`<span class="tc">강의에 나온 말 ${L.length}개</span>`:`<span class="tc">아는 말 ${kn} / ${L.length}</span><span class="tb"><i style="width:${L.length?kn/L.length*100:0}%"></i></span>`}${k==='lec'?'<span class="go">퀴즈 시작</span>':'<span class="ck"><svg viewBox="0 0 14 14" fill="none" stroke="#1C1B19" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7.5l3 3 6-7"/></svg></span>'}</button>`; }).join('');
+  const H=T.map(([k,v,n])=>{ const L=D.filter(t=>k==='lec'?t.lec:t.ch===k); const kn=L.filter(t=>known.has(t.id)).length; return `<button class="tile ${k==='lec'?'wide':chap===k?'sel':''}" data-tile="${k}"${k==='lec'?'':` aria-pressed="${chap===k}"`}>${k==='lec'?'':`<span class="tn">${n}</span>`}<span class="tt">${v}</span>${k==='lec'?`<span class="tc">강의에 나온 말 ${L.length}개</span>`:`<span class="tc">아는 말 ${kn} / ${L.length}</span><span class="tb"><i style="width:${L.length?kn/L.length*100:0}%"></i></span>`}${k==='lec'?'<span class="gw"><svg class="tw" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1 7.600 4.400 11 12 12-7.600 1-11 4.400-12 12-1-7.600-4.400-11-12-12 7.600-1 11-4.400 12-12z"/></svg><svg class="tw" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1 7.600 4.400 11 12 12-7.600 1-11 4.400-12 12-1-7.600-4.400-11-12-12 7.600-1 11-4.400 12-12z"/></svg><svg class="tw" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1 7.600 4.400 11 12 12-7.600 1-11 4.400-12 12-1-7.600-4.400-11-12-12 7.600-1 11-4.400 12-12z"/></svg><svg class="tw" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1 7.600 4.400 11 12 12-7.600 1-11 4.400-12 12-1-7.600-4.400-11-12-12 7.600-1 11-4.400 12-12z"/></svg><svg class="tw" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1 7.600 4.400 11 12 12-7.600 1-11 4.400-12 12-1-7.600-4.400-11-12-12 7.600-1 11-4.400 12-12z"/></svg><span class="go">퀴즈 시작</span></span>':'<span class="ck"><svg viewBox="0 0 14 14" fill="none" stroke="#1C1B19" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7.5l3 3 6-7"/></svg></span>'}</button>`; }); $('#lecbox').innerHTML=H[0]; $('#tiles').innerHTML=H.slice(1).join('');
 }
 function toast(m){const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),1400)}
 function toggleSave(id){ saved.has(id)?saved.delete(id):saved.add(id); store.set('saved',[...saved]); toast(saved.has(id)?'저장했어요':'저장을 취소했어요'); renderList(); renderSaved(); if($('#sheet').classList.contains('on')) openSheet(id,true); }
@@ -465,7 +475,7 @@ async function share(id){ const t=byId[id]; const url=location.href.split('#')[0
 let qs={mode:'all',type:'card',deck:[],i:0,know:0,flipped:false,pick:null,opts:[]};
 function qStart(mode){
   qs.mode=mode; let pool=mode==='saved'?D.filter(t=>saved.has(t.id)):mode==='all'?D:mode==='lec'?D.filter(t=>t.lec):D.filter(t=>t.ch===mode);
-  pool=[...pool].sort(()=>Math.random()-.5).sort((a,b)=>known.has(a.id)-known.has(b.id)).slice(0,10); qs.deck=pool; qs.i=0; qs.know=0; qs.combo=0; qs.flipped=false; qs.pick=null; qMk(); qRender(); setTimeout(startShine,60);
+  pool=[...pool].sort(()=>Math.random()-.5).sort((a,b)=>known.has(a.id)-known.has(b.id)).slice(0,10); qs.deck=pool; qs.i=0; qs.know=0; qs.flipped=false; qs.pick=null; qMk(); qRender();
 }
 function qMk(){ const t=qs.deck[qs.i]; if(!t){qs.opts=[];return;} let others=D.filter(x=>x.id!==t.id&&x.ch===t.ch); if(others.length<3) others=D.filter(x=>x.id!==t.id); others=others.sort(()=>Math.random()-.5).slice(0,3); qs.opts=[t,...others].sort(()=>Math.random()-.5); qs.pick=null;
 }
@@ -476,38 +486,17 @@ function qRender(){
   if(!qs.deck.length){ b.innerHTML=`<div class="empty">${qs.mode==='saved'?'저장한 용어가 없어요<br>사전에서 별표를 먼저 눌러 주세요':'용어가 없어요'}</div>`; return; }
   if(qs.i>=qs.deck.length){ b.innerHTML=`<div class="done">${qs.know===qs.deck.length?'<div class="cf">'+Array.from({length:24},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i%8)*.08}s;background:${['#FFBC00','#191F28','#60584C'][i%3]}"></i>`).join('')+'</div>':''}<div class="n">${qs.know} / ${qs.deck.length}</div><p>${qs.know===qs.deck.length?'완벽해요! 현업 대화 준비 끝.':qs.know>=qs.deck.length*.7?'거의 다 왔어요. 틀린 것만 다시 보면 끝!':'괜찮아요, 입사 첫 주엔 다 그래요. 사전에서 한 번 더 봐요.'}</p><div class="qbtns"><button class="btn p" id="qAgain">한 번 더 하기</button></div></div>`; return; }
   const t=qs.deck[qs.i];
-  if(qs.type==='mc'){ const ok=qs.pick!==null; b.innerHTML=`<div class="qmeta"><span>${qs.i+1} / ${qs.deck.length}</span><span>${qs.combo>=2?`<em class="st" style="font-style:normal">${qs.combo}개 연속 · </em>`:''}맞힘 ${qs.know}</span></div><div class="bar"><i style="width:${qs.i/qs.deck.length*100}%"></i></div>
+  if(qs.type==='mc'){ const ok=qs.pick!==null; b.innerHTML=`<div class="qmeta"><span>${qs.i+1} / ${qs.deck.length}</span><span>맞힘 ${qs.know}</span></div><div class="bar"><i style="width:${qs.i/qs.deck.length*100}%"></i></div>
    <div class="mcq"><div class="k">${CH[t.ch]} · 이 뜻을 가진 말은?</div><div class="a">${esc(t.d.replace(new RegExp(t.t.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&'),'g'),'○○'))}</div></div>
    <div class="mco">${qs.opts.map(o=>`<button data-mc="${o.id}" class="${ok?(o.id===t.id?'right':(o.id===qs.pick?'wrong':'dim')):''}" ${ok?'disabled':''}>${esc(o.t)}</button>`).join('')}</div>
    ${ok?`<div class="mcf ${qs.pick===t.id?'g':'b'}">${qs.pick===t.id?'정답이에요!':'아쉬워요. 정답은 <b>'+esc(t.t)+'</b>'}${t.say?`<p>${esc(t.say)}</p>`:''}</div><div class="qbtns"><button class="btn p" id="qNext">다음</button></div>`:''}`; return; }
-  b.innerHTML=`<div class="qmeta"><span>${qs.i+1} / ${qs.deck.length}</span><span>${qs.combo>=2?`<em class="st" style="font-style:normal">${qs.combo}개 연속 · </em>`:''}알아요 ${qs.know}</span></div><div class="bar"><i style="width:${qs.i/qs.deck.length*100}%"></i></div>
+  b.innerHTML=`<div class="qmeta"><span>${qs.i+1} / ${qs.deck.length}</span><span>알아요 ${qs.know}</span></div><div class="bar"><i style="width:${qs.i/qs.deck.length*100}%"></i></div>
   <div class="flip ${qs.flipped?'on':''}" id="flip"><div class="in">
    <div class="face"><div class="k">${CH[t.ch]}</div><div class="q">${esc(t.t)}</div><div class="h">눌러서 뜻 보기</div></div>
    <div class="face b"><div class="k">${esc(t.t)}</div>${t.fig?`<div class="qfig">${t.fig}</div>`:''}<div class="a">${esc(t.d)}</div>${t.say?`<div class="s">${esc(t.say)}</div>`:''}</div>
   </div></div>
   <div class="qbtns"><button class="btn" data-ans="0">아직 몰라요</button><button class="btn p" data-ans="1">알아요</button></div>`;
 }
-
-// 반짝이
-const calm=matchMedia('(prefers-reduced-motion: reduce)');
-function spark(x,y,n=16,far=110){
-  if(calm.matches) return; const L=$('#fx');
-  for(let i=0;i<n;i++){
-    const z=20+Math.random()*24, a=Math.PI*2*i/n+Math.random()*.5, d=far*(.5+Math.random()*.6);
-    const w=document.createElement('div');
-    w.innerHTML=`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="${['#FFBC00','#FF9500','#FFD23F'][i%3]}"><path d="M12 0c1 7.600 4.400 11 12 12-7.600 1-11 4.400-12 12-1-7.600-4.400-11-12-12 7.600-1 11-4.400 12-12z"/></svg>`;
-    const e=w.firstChild; e.style.left=(x-z/2)+'px'; e.style.top=(y-z/2)+'px'; L.appendChild(e);
-    e.animate([{transform:'translate(0,0) scale(.2)',opacity:1},{transform:`translate(${Math.cos(a)*d*.8}px,${Math.sin(a)*d*.8-14}px) scale(1.15) rotate(60deg)`,opacity:1,offset:.6},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+26}px) scale(0) rotate(150deg)`,opacity:0}],{duration:900+Math.random()*400,delay:Math.random()*90,easing:'cubic-bezier(.15,.7,.3,1)',fill:'both'}).onfinish=()=>e.remove();
-  }
-}
-function comboTag(n,y){
-  const e=document.createElement('div'); e.className='cb'; e.textContent=n+'개 연속!'; $('#fx').appendChild(e);
-  e.style.left=(innerWidth-e.offsetWidth)/2+'px'; e.style.top=Math.max(70,(($('#qbody .bar')||$('#qbody')).getBoundingClientRect().top)-26)+'px';
-  e.animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1.1)',opacity:1,offset:.18},{transform:'scale(1)',opacity:1,offset:.75},{transform:'translateY(-16px)',opacity:0}],{duration:1150,fill:'both'}).onfinish=()=>e.remove();
-}
-function cheer(el){ const b=el.getBoundingClientRect(), x=b.left+b.width/2, y=b.top+b.height/2; spark(x,y,qs.combo>=3?26:16,qs.combo>=3?150:110); if(qs.combo>=3) comboTag(qs.combo,y); }
-function startShine(){ const t=$('#qbody .flip,#qbody .mcq'); if(!t||!$('#v-quiz').classList.contains('on')) return; const b=t.getBoundingClientRect(); spark(b.left+b.width*.18,b.top+26,7,60); setTimeout(()=>spark(b.right-b.width*.16,b.top+44,7,60),160); }
-function endShine(){ if(qs.i<qs.deck.length||!qs.deck.length||!qs.know) return; const w=innerWidth; [[.25,170],[.75,150],[.5,230]].forEach(([p,y],k)=>setTimeout(()=>spark(w*p,y,18,130),k*220)); }
 
 // events
 document.addEventListener('click',e=>{
@@ -523,10 +512,10 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#shClose,.shx')||e.target.id==='dim'){ closeSheet(); return; }
   const q=e.target.closest('[data-q]'); if(q){ qStart(q.dataset.q); return; }
   if(e.target.closest('#flip')){ qs.flipped=!qs.flipped; $('#flip').classList.toggle('on',qs.flipped); return; }
-  const a=e.target.closest('[data-ans]'); if(a){ if(a.dataset.ans==='1'){ qs.know++; qs.combo++; cheer(a); } else qs.combo=0; markKnown(qs.deck[qs.i].id, a.dataset.ans==='1'); qs.i++; qs.flipped=false; qMk(); qRender(); endShine(); return; }
+  const a=e.target.closest('[data-ans]'); if(a){ if(a.dataset.ans==='1'){ qs.know++; } markKnown(qs.deck[qs.i].id, a.dataset.ans==='1'); qs.i++; qs.flipped=false; qMk(); qRender(); return; }
   const qt=e.target.closest('[data-qt]'); if(qt){ qs.type=qt.dataset.qt; qStart(qs.mode); return; }
-  const mc=e.target.closest('[data-mc]'); if(mc&&qs.pick===null){ qs.pick=mc.dataset.mc; if(qs.pick===qs.deck[qs.i].id){ qs.know++; qs.combo++; markKnown(qs.pick,true);} else qs.combo=0; qRender(); const nb=document.querySelector('#qbody .qbtns'); if(nb) nb.scrollIntoView({block:'nearest'}); if(qs.combo) cheer($('.mco .right')); return; }
-  if(e.target.closest('#qNext')){ qs.i++; qMk(); qRender(); endShine(); scrollTo(0,0); return; }
+  const mc=e.target.closest('[data-mc]'); if(mc&&qs.pick===null){ qs.pick=mc.dataset.mc; if(qs.pick===qs.deck[qs.i].id){ qs.know++; markKnown(qs.pick,true);} qRender(); const nb=document.querySelector('#qbody .qbtns'); if(nb) nb.scrollIntoView({block:'nearest'}); return; }
+  if(e.target.closest('#qNext')){ qs.i++; qMk(); qRender(); scrollTo(0,0); return; }
   const kw=e.target.closest('[data-know]'); if(kw){ const id=kw.dataset.know; markKnown(id,!known.has(id)); toast(known.has(id)?'아는 말에 추가했어요':'다시 공부할 말로 돌렸어요'); renderList(); openSheet(id,true); return; }
   if(e.target.closest('#dice')){ const pool=D.filter(t=>!known.has(t.id)); const L=pool.length?pool:D; openSheet(L[Math.floor(Math.random()*L.length)].id); return; }
   const sh=e.target.closest('[data-share]'); if(sh){ share(sh.dataset.share); return; }
