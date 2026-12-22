@@ -316,6 +316,20 @@ html.dark .qfig{background:#fff;border-radius:12px;padding:4px;margin-top:10px}.
 .fig .l{margin:0 0 10px}
 .fig svg{max-height:210px}.qfig svg{max-height:128px}
 .flip{height:384px}
+
+.qmeta.mq{align-items:baseline}.qno{font-size:21px;font-weight:700;color:var(--ink)}.qno i{font-style:normal;font-weight:500;font-size:16px;color:var(--sub);margin-left:5px}
+.mco.one button{display:flex;gap:10px;align-items:flex-start;box-sizing:border-box;width:100%}
+.mco.one .on{flex:none;width:25px;height:25px;border-radius:50%;background:var(--bg);font-size:15px;line-height:25px;text-align:center;font-weight:700;color:var(--sub)}
+.mco.one button.sel{border-color:var(--ink);font-weight:700}.mco.one button.sel .on{background:var(--ink);color:var(--card)}
+.mco.one button.right .on{background:#FFBC00;color:#191f28}
+.mfh{display:flex;justify-content:space-between;align-items:center;gap:10px}.mfh button{all:unset;flex:none;cursor:pointer;font-size:16px;font-weight:700;color:var(--sub);text-decoration:underline;text-underline-offset:3px;padding:6px 0}
+.mcf.one,.mcf{scroll-margin-bottom:calc(152px + env(safe-area-inset-bottom))}
+.mqb{position:sticky;bottom:calc(78px + env(safe-area-inset-bottom));z-index:3}.mqb #qPrev{flex:0 0 34%}
+.mqb .btn:disabled{color:#A9A399;cursor:default}.mqb .btn.p:disabled{background:#E6E2D8;color:#8C867B}html.dark .mqb .btn.p:disabled{background:#33333A;color:#8A8A92}html.dark .mqb .btn:not(.p):disabled{color:#66666E}
+.qmeta.mq{margin:4px 2px 7px}.mcq.sq{padding:13px 18px;margin:9px 0 7px}.sq .qs{font-size:22px;line-height:1.35}.sq .qa{margin-top:5px}
+.mco.one{gap:6px}.mco.one button{padding:8px 13px;line-height:1.38}.mco.one .on{margin-top:-1px}
+.mcf{margin-top:8px;padding:10px 16px}.mcf p{margin-top:3px}
+.mqb{margin:0 -20px;padding:8px 20px 9px;bottom:calc(68px + env(safe-area-inset-bottom));background:var(--bg)}.mqb .btn{height:50px}
 </style>
 </head>
 <body>
@@ -493,9 +507,9 @@ const qKeep={};
 let qs={mode:'all',type:'mc',miss:[],deck:[],i:0,know:0,flipped:false,pick:null,opts:[]};
 function qStart(mode){
   qs.mode=mode; let pool=mode==='saved'?D.filter(t=>saved.has(t.id)):mode==='all'?D:mode==='lec'?D.filter(t=>t.lec):D.filter(t=>t.ch===mode);
-  pool=[...pool].sort(()=>Math.random()-.5).filter(t=>qs.type!=='mc'||canSay(t)).sort((a,b)=>known.has(a.id)-known.has(b.id)).slice(0,qs.type==='mc'?5:10); qs.miss=[]; qs.deck=pool; qs.i=0; qs.know=0; qs.flipped=false; qs.pick=null; qMk(); qRender();
+  pool=[...pool].sort(()=>Math.random()-.5).filter(t=>qs.type!=='mc'||canSay(t)).sort((a,b)=>known.has(a.id)-known.has(b.id)).slice(0,qs.type==='mc'?5:10); qs.miss=[]; qs.hist={}; qs.deck=pool; qs.i=0; qs.know=0; qs.flipped=false; qs.pick=null; qMk(); qRender();
 }
-function qMk(){ const t=qs.deck[qs.i]; if(!t){qs.opts=[];return;} const ok=x=>x.id!==t.id&&canSay(x)&&!near(x.id,t.id); const mix=a=>a.sort(()=>Math.random()-.5); const others=mix(D.filter(x=>ok(x)&&x.ch===t.ch)).slice(0,2); qs.opts=mix([t,...others]); qs.pick=null;
+function qMk(){ const t=qs.deck[qs.i]; if(!t){qs.opts=[];return;} const hs=(qs.hist=qs.hist||{})[qs.i]; if(hs){ qs.opts=hs.opts; qs.sel=hs.sel; qs.pick=hs.pick; return; } const ok=x=>x.id!==t.id&&canSay(x)&&!near(x.id,t.id); const mix=a=>a.sort(()=>Math.random()-.5); const others=mix(D.filter(x=>ok(x)&&x.ch===t.ch)).slice(0,2); qs.opts=mix([t,...others]); qs.pick=null; qs.sel=null;
 }
 function qRender(){
   $('#qmode').hidden=qs.type==='mc';
@@ -505,10 +519,11 @@ function qRender(){
   if(!qs.deck.length){ b.innerHTML=`<div class="empty">${qs.mode==='saved'?'저장한 용어가 없어요<br>사전에서 별표를 먼저 눌러 주세요':'용어가 없어요'}</div>`; return; }
   if(qs.i>=qs.deck.length){ b.innerHTML=`<div class="done">${qs.know===qs.deck.length?'<div class="cf">'+Array.from({length:24},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i%8)*.08}s;background:${['#FFBC00','#191F28','#60584C'][i%3]}"></i>`).join('')+'</div>':''}<div class="n">${qs.know} / ${qs.deck.length}</div><p>${qs.know===qs.deck.length?'다 맞혔어요!':qs.know?`${qs.deck.length}개 중 ${qs.know}개 맞혔어요!`:'괜찮아요, 처음엔 다 그래요.'}</p>${qs.miss.length?`<div class="mst">다시 볼 말</div><div class="list msl">${qs.miss.map(x=>card(byId[x])).join('')}</div>`:''}<div class="qbtns"><button class="btn p" id="qAgain">한 번 더 하기</button></div></div>`; return; }
   const t=qs.deck[qs.i];
-  if(qs.type==='mc'){ const ok=qs.pick!==null, hs=sayHl(t); b.innerHTML=`<div class="qmeta"><span>${qs.i+1} / ${qs.deck.length}</span><span>맞힘 ${qs.know}</span></div><div class="bar"><i style="width:${qs.i/qs.deck.length*100}%"></i></div>
+  if(qs.type==='mc'){ const ok=qs.pick!==null, hs=sayHl(t); b.innerHTML=`<div class="qmeta mq"><span class="qno">문제 ${qs.i+1}<i>/ ${qs.deck.length}</i></span><span>맞힘 ${qs.know}</span></div><div class="bar"><i style="width:${(qs.i+(ok?1:0))/qs.deck.length*100}%"></i></div>
    <div class="mcq sq"><div class="qs">“${hs[0]}”</div><div class="qa">${hs[2]?'여기서 ':''}<b>${hs[1]}</b>, 무슨 뜻일까요?</div></div>
-   <div class="mco one">${qs.opts.map(o=>`<button data-mc="${o.id}" class="${ok?(o.id===t.id?'right':(o.id===qs.pick?'wrong':'dim')):''}" ${ok?'disabled':''}>${esc(shortDef(o))}</button>`).join('')}</div>
-   ${ok?`<div class="mcf ${qs.pick===t.id?'g':'b'}">${qs.pick===t.id?'맞아요!':'아쉬워요. 노란 칸이 정답이에요.'}${t.like?`<p>한 줄로 기억하기: ${esc(t.like)}</p>`:''}</div><div class="qbtns"><button class="btn" data-open="${t.id}">더 보기</button><button class="btn p" id="qNext">${qs.i+1<qs.deck.length?'다음':'결과 보기'}</button></div>`:''}`; return; }
+   <div class="mco one">${qs.opts.map((o,n)=>`<button data-mc="${o.id}" aria-pressed="${qs.sel===o.id}" class="${ok?(o.id===t.id?'right':(o.id===qs.pick?'wrong':'dim')):(o.id===qs.sel?'sel':'')}" ${ok?'disabled':''}><b class="on">${n+1}</b><span>${esc(shortDef(o))}</span></button>`).join('')}</div>
+   ${ok?`<div class="mcf ${qs.pick===t.id?'g':'b'}"><div class="mfh"><span>${qs.pick===t.id?'맞아요!':'아쉬워요!'}</span><button data-open="${t.id}">더 보기</button></div>${qs.pick===t.id?'':'<p>노란 칸이 정답이에요.</p>'}${t.like?`<p>한 줄로 기억하기: ${esc(t.like)}</p>`:''}</div>`:''}
+   <div class="qbtns mqb"><button class="btn" id="qPrev" ${qs.i?'':'disabled'}>이전</button>${ok?`<button class="btn p" id="qNext">${qs.i+1<qs.deck.length?'다음':'결과 보기'}</button>`:`<button class="btn p" id="qSend" ${qs.sel?'':'disabled'}>제출</button>`}</div>`; return; }
   b.innerHTML=`<div class="qmeta"><span>${qs.i+1} / ${qs.deck.length}</span><span>알아요 ${qs.know}</span></div><div class="bar"><i style="width:${qs.i/qs.deck.length*100}%"></i></div>
   <div class="flip ${qs.flipped?'on':''}" id="flip"><div class="in">
    <div class="face"><div class="k">${CH[t.ch]}</div><div class="q">${esc(t.t)}</div><div class="h">눌러서 뜻 보기</div></div>
@@ -533,7 +548,9 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#flip')){ qs.flipped=!qs.flipped; $('#flip').classList.toggle('on',qs.flipped); return; }
   const a=e.target.closest('[data-ans]'); if(a){ if(a.dataset.ans==='1') qs.know++; else qs.miss.push(qs.deck[qs.i].id); markKnown(qs.deck[qs.i].id, a.dataset.ans==='1'); qs.i++; qs.flipped=false; qMk(); qRender(); return; }
   const qt=e.target.closest('[data-qt]'); if(qt){ const k=qt.dataset.qt; if(k===qs.type) return; qKeep[qs.type]=qs; if(qKeep[k]&&qKeep[k].i<qKeep[k].deck.length){ qs=qKeep[k]; qRender(); } else { qs={mode:'all',type:k,miss:[],deck:[],i:0,know:0,flipped:false,pick:null,opts:[]}; qStart('all'); } scrollTo(0,0); return; }
-  const mc=e.target.closest('[data-mc]'); if(mc&&qs.pick===null){ qs.pick=mc.dataset.mc; if(qs.pick===qs.deck[qs.i].id){ qs.know++; markKnown(qs.pick,true);} else qs.miss.push(qs.deck[qs.i].id); qRender(); const nb=document.querySelector('#qbody .qbtns'); if(nb) nb.scrollIntoView({block:'nearest'}); return; }
+  const mc=e.target.closest('[data-mc]'); if(mc){ if(qs.pick===null){ qs.sel=mc.dataset.mc; qRender(); } return; }
+  if(e.target.closest('#qSend')){ if(!qs.sel||qs.pick!==null) return; const t=qs.deck[qs.i]; qs.pick=qs.sel; qs.hist[qs.i]={opts:qs.opts,sel:qs.sel,pick:qs.pick}; if(qs.pick===t.id){ qs.know++; markKnown(t.id,true);} else qs.miss.push(t.id); qRender(); const f=document.querySelector('#qbody .mcf'); if(f) f.scrollIntoView({block:'nearest',behavior:'smooth'}); return; }
+  if(e.target.closest('#qPrev')){ if(qs.i){ qs.i--; qMk(); qRender(); scrollTo(0,0); } return; }
   if(e.target.closest('#qNext')){ qs.i++; qMk(); qRender(); scrollTo(0,0); return; }
   const kw=e.target.closest('[data-know]'); if(kw){ const id=kw.dataset.know; markKnown(id,!known.has(id)); toast(known.has(id)?'아는 말에 추가했어요':'다시 공부할 말로 돌렸어요'); renderList(); openSheet(id,true); return; }
   if(e.target.closest('#dice')){ const pool=D.filter(t=>!known.has(t.id)); const L=pool.length?pool:D; openSheet(L[Math.floor(Math.random()*L.length)].id); return; }
