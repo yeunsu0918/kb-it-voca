@@ -249,6 +249,7 @@ html.dark .qfig{background:#fff;border-radius:12px;padding:4px;margin-top:10px}.
 .mco button.right{animation:pop .35s ease}.mco button.wrong{animation:shk .28s ease}
 @media (prefers-reduced-motion:reduce){.mco button{animation:none!important}}
 .fgi{width:24px;height:24px;margin-left:6px;vertical-align:-5px}
+.tile.wide{height:92px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}.tile.wide .go{top:50%;margin-top:-17px}.tile.wide .tc{margin-top:6px}
 /* 홈 화면 추가 */
 .ah{margin-top:14px;background:var(--card);border-radius:20px;padding:12px 8px 12px 16px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
 .ah[hidden]{display:none}.ah .ai{flex:none;width:28px;height:28px}.ah .ai svg{width:28px;height:28px}
@@ -415,7 +416,7 @@ function today(){
 }
 function renderTiles(){
   const T=[['lec','오늘 강의 복습','강의에 나온 말'],...Object.entries(CH).map(([k,v],i)=>[k,v,'0'+(i+1)])];
-  $('#tiles').innerHTML=T.map(([k,v,n])=>{ const L=D.filter(t=>k==='lec'?t.lec:t.ch===k); const kn=L.filter(t=>known.has(t.id)).length; return `<button class="tile ${k==='lec'?'wide':chap===k?'sel':''}" data-tile="${k}"${k==='lec'?'':` aria-pressed="${chap===k}"`}><span class="tn">${n}</span><span class="tt">${v}</span><span class="tc">아는 말 ${kn} / ${L.length}</span><span class="tb"><i style="width:${L.length?kn/L.length*100:0}%"></i></span>${k==='lec'?'<span class="go">퀴즈 시작</span>':'<span class="ck"><svg viewBox="0 0 14 14" fill="none" stroke="#1C1B19" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7.5l3 3 6-7"/></svg></span>'}</button>`; }).join('');
+  $('#tiles').innerHTML=T.map(([k,v,n])=>{ const L=D.filter(t=>k==='lec'?t.lec:t.ch===k); const kn=L.filter(t=>known.has(t.id)).length; return `<button class="tile ${k==='lec'?'wide':chap===k?'sel':''}" data-tile="${k}"${k==='lec'?'':` aria-pressed="${chap===k}"`}>${k==='lec'?'':`<span class="tn">${n}</span>`}<span class="tt">${v}</span>${k==='lec'?`<span class="tc">강의에 나온 말 ${L.length}개</span>`:`<span class="tc">아는 말 ${kn} / ${L.length}</span><span class="tb"><i style="width:${L.length?kn/L.length*100:0}%"></i></span>`}${k==='lec'?'<span class="go">퀴즈 시작</span>':'<span class="ck"><svg viewBox="0 0 14 14" fill="none" stroke="#1C1B19" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7.5l3 3 6-7"/></svg></span>'}</button>`; }).join('');
 }
 function toast(m){const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),1400)}
 function toggleSave(id){ saved.has(id)?saved.delete(id):saved.add(id); store.set('saved',[...saved]); toast(saved.has(id)?'저장했어요':'저장을 취소했어요'); renderList(); renderSaved(); if($('#sheet').classList.contains('on')) openSheet(id,true); }
