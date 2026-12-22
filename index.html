@@ -231,7 +231,7 @@ html.dark .qfig{background:#fff;border-radius:12px;padding:4px;margin-top:10px}.
 .stp svg{flex:none;width:30px;height:30px;margin-left:auto}
 .addn{margin-top:10px;padding:16px 18px;border-radius:16px;background:var(--bg);font-size:17px;line-height:1.5;color:var(--sub)}
 /* 큰 글씨 */
-.tcard{height:222px}.tile{height:146px}.tile.wide{height:128px}
+.tcard{height:222px}.tile{height:118px;padding:14px 16px;scroll-margin-top:74px}.tile.wide{height:118px}
 .tile .go,.fire{height:34px}.sec2 .dice{height:38px;padding:0 14px}.tf.b .more{height:36px}
 .chip{height:42px}.rel button{height:40px}.btn{height:56px}
 .search{height:54px}nav button{height:68px}.wrap{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
@@ -364,6 +364,7 @@ function renderChips(){
   const counts={all:D.length}; D.forEach(t=>counts[t.ch]=(counts[t.ch]||0)+1);
   counts.lec=D.filter(t=>t.lec).length;
   $('#chips').innerHTML=[['all','전체'],['lec','강의에 나온 말'],...Object.entries(CH)].map(([k,v])=>`<button class="chip ${chap===k?'on':''}" data-ch="${k}">${v}<b>${counts[k]}</b></button>`).join('');
+  const cb=$('#chips'), on=cb.querySelector('.on'); if(on) cb.scrollTo({left:on.offsetLeft-cb.offsetLeft-(cb.clientWidth-on.offsetWidth)/2,behavior:'smooth'});
 }
 function renderList(){
   let L=D.filter(t=>chap==='all'||(chap==='lec'?t.lec:t.ch===chap)).map(t=>[t,match(t)]).filter(x=>x[1]>0);
@@ -442,7 +443,7 @@ document.addEventListener('click',e=>{
   const it=e.target.closest('.item'); if(it){ openSheet(it.dataset.id); return; }
   if(e.target.closest('#todayMore')){ openSheet($('#today').dataset.id); return; }
   if(e.target.closest('#today')){ $('#today').classList.toggle('on'); return; }
-  const tl=e.target.closest('[data-tile]'); if(tl){ const k=tl.dataset.tile; if(k==='lec'){ document.querySelector('nav [data-v="quiz"]').click(); qs.type='mc'; qStart('lec'); return; } chap=chap===k?'all':k; renderTiles(); renderChips(); renderList(); document.querySelector('.sec2').scrollIntoView({behavior:'smooth',block:'start'}); return; }
+  const tl=e.target.closest('[data-tile]'); if(tl){ const k=tl.dataset.tile; if(k==='lec'){ document.querySelector('nav [data-v="quiz"]').click(); qs.type='mc'; qStart('lec'); return; } chap=chap===k?'all':k; renderTiles(); renderChips(); renderList(); document.querySelector('.tile:not(.wide)').scrollIntoView({behavior:'smooth',block:'start'}); return; }
   const c=e.target.closest('[data-ch]'); if(c){ chap=c.dataset.ch; renderTiles(); renderChips(); renderList(); return; }
   const n=e.target.closest('nav [data-v]'); if(n){ document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===n)); document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+n.dataset.v)); if(n.dataset.v==='saved') renderSaved(); if(n.dataset.v==='quiz'&&!qs.deck.length) qStart(qs.mode); scrollTo(0,0); return; }
   if(e.target.closest('#shClose')||e.target.id==='dim'){ closeSheet(); return; }
